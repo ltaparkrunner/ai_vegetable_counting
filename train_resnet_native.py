@@ -1,7 +1,7 @@
 import os
-os.environ["MIOPEN_FIND_MODE"] = "2"
-os.environ["PYTORCH_HIP_ALLOC_CONF"] = "expandable_segments:True,max_split_size_mb:128"
-os.environ["HSA_OVERRIDE_GFX_VERSION"] = "11.0.0"
+# os.environ["MIOPEN_FIND_MODE"] = "2"
+# os.environ["PYTORCH_HIP_ALLOC_CONF"] = "expandable_segments:True,max_split_size_mb:128"
+# os.environ["HSA_OVERRIDE_GFX_VERSION"] = "11.0.0"
 import xml.etree.ElementTree as ET
 from pathlib import Path
 import cv2
@@ -16,13 +16,13 @@ from torchvision.models import resnet18, ResNet18_Weights
 import time
 
 # ================= НАСТРОЙКИ =================
-XML_PATH = "annotations.xml"
-IMAGES_DIR = "potato_piles"
-MODEL_SAVE_PATH = "potato_resnet18_native.pth"
+XML_PATH = "annotations_resized.xml"
+IMAGES_DIR = "potato_piles_resized"
+MODEL_SAVE_PATH = "potato_resnet18_native_cpu.pth"
 CROP_SIZE = 256                    # Размер вырезаемого квадрата в родном разрешении (1:1)
-CROPS_PER_IMAGE = 4 #6                # Сколько случайных фрагментов брать с каждого фото за эпоху
-EPOCHS = 60 #100
-BATCH_SIZE = 2 #4
+CROPS_PER_IMAGE = 6               # Сколько случайных фрагментов брать с каждого фото за эпоху 
+EPOCHS = 200 #100
+BATCH_SIZE = 4 #2
 LR = 3e-4
 DENSITY_SCALE = 100.0
 # =============================================
@@ -30,11 +30,15 @@ DENSITY_SCALE = 100.0
 
 def get_compute_device():
     """Проверяет наличие GPU и работоспособность сверток (защита для AMD gfx1103)."""
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    print(device)
     if not torch.cuda.is_available():
         print("⚙️ GPU не найден. Используем CPU.")
         return torch.device("cpu")
     try:
+        print("enter cuda try")
         name = torch.cuda.get_device_name(0)
+        print("device name: ", name)
         x = torch.randn(1, 3, 32, 32, device="cuda")
         conv = nn.Conv2d(3, 8, 3).to("cuda")
         _ = conv(x)
@@ -220,11 +224,14 @@ class PotatoResNetCounter(nn.Module):
 
 
 def train():
-    if not os.path.exists(XML_PATH):
-        print(f"❌ Файл '{XML_PATH}' не найден!")
-        return
+    FULL_XML_PATH = XML_PATH
+    if not os.path.exists(FULL_XML_PATH):
+        FULL_XML_PATH = IMAGES_DIR + "/" + XML_PATH
+        if not os.path.exists(FULL_XML_PATH):
+            print(f"❌ File '{XML_PATH}'  or {FULL_XML_PATH} не найден!")
+            return
 
-    samples = parse_cvat_xml(XML_PATH, IMAGES_DIR)
+    samples = parse_cvat_xml(FULL_XML_PATH, IMAGES_DIR)
     print(f"📂 Найдено размеченных фото: {len(samples)}")
     if len(samples) == 0:
         return
@@ -244,7 +251,8 @@ def train():
         batch_size=1, shuffle=False
     )
 
-    device = get_compute_device()
+    # device = get_compute_device()
+    device = torch.device("cpu")
     model = PotatoResNetCounter().to(device)
 
     optimizer = torch.optim.Adam([

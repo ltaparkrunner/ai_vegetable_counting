@@ -7,7 +7,7 @@ import torch
 from train_resnet_native import PotatoResNetCounter, get_compute_device, pad_to_multiple, DENSITY_SCALE
 
 MODEL_PATH = "potato_resnet18_native.pth"
-IMAGE_PATH = "potatoes_2.jpg"
+IMAGE_PATH = "potatoes_2_resized.jpg"
 OUTPUT_PATH = "counted_result_native.jpg"
 
 if not os.path.exists(MODEL_PATH) or not os.path.exists(IMAGE_PATH):

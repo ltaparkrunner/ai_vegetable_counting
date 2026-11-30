@@ -1,16 +1,16 @@
 import cv2
 import json
 
-image_path = "potatoes_2.jpg"
+image_path = "counted_result_native_resized_2.jpg"
 img = cv2.imread(image_path)
 points = []
 
 def redraw():
     canvas = img.copy()
     for i, (x, y) in enumerate(points, 1):
-        cv2.circle(canvas, (x, y), 4, (0, 255, 0), -1)
+        cv2.circle(canvas, (x, y), 4, (127, 0, 225), -1)
     cv2.putText(canvas, f"Count: {len(points)} | LMB: add, RMB: undo, S: save, Q: quit",
-                (10, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 255), 2)
+                (10, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 127), 2)
     cv2.imshow("Potato Annotator", canvas)
 
 def mouse_callback(event, x, y, flags, param):
