@@ -235,3 +235,10 @@ sahi_out/
 *.jpeg
 *.png
 *.xml
+edgeai-tidl-tools/
+model_artifacts/
+onnx_installation.txt
+potato_counter.onnx
+potato_counter.onnx.data
+potato_piles/
+venv_p310/

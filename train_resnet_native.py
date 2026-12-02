@@ -16,9 +16,9 @@ from torchvision.models import resnet18, ResNet18_Weights
 import time
 
 # ================= НАСТРОЙКИ =================
-XML_PATH = "annotations_resized.xml"
-IMAGES_DIR = "potato_piles_resized"
-MODEL_SAVE_PATH = "potato_resnet18_native_cpu.pth"
+XML_PATH = "annotations_tiled.xml"
+IMAGES_DIR = "potato_piles"
+MODEL_SAVE_PATH = "potato_resnet18_native_gpu.pth"
 CROP_SIZE = 256                    # Размер вырезаемого квадрата в родном разрешении (1:1)
 CROPS_PER_IMAGE = 6               # Сколько случайных фрагментов брать с каждого фото за эпоху 
 EPOCHS = 200 #100

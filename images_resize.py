@@ -7,7 +7,7 @@ INPUT_XML = "annotations.xml"
 INPUT_IMAGES_DIR = "potato_piles"
 
 OUTPUT_XML = "annotations_resized.xml"
-OUTPUT_IMAGES_DIR = "potato_piles_resized"
+OUTPUT_IMAGES_DIR = "potato_piles_resized2"
 
 SCALE = 0.5  # Во сколько раз уменьшить (0.5 = в 2 раза меньше по ширине и высоте)
 # -----------------
