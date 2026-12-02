@@ -238,7 +238,8 @@ sahi_out/
 edgeai-tidl-tools/
 model_artifacts/
 onnx_installation.txt
-potato_counter.onnx
+potato_counter
 potato_counter.onnx.data
 potato_piles/
 venv_p310/
+potato_counter.onnx

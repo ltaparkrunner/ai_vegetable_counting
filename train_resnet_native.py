@@ -208,6 +208,10 @@ class PotatoResNetCounter(nn.Module):
             backbone.layer1,   # /4, 64 channels
             backbone.layer2    # /8, 128 channels
         )
+        
+        final_conv = nn.Conv2d(32, 1, kernel_size=1)
+        nn.init.constant_(final_conv.bias, 0.01)  # Предотвращает затухание градиентов ReLU на старте
+
         self.decoder = nn.Sequential(
             nn.Conv2d(128, 64, kernel_size=3, padding=1),
             nn.BatchNorm2d(64),
@@ -215,8 +219,8 @@ class PotatoResNetCounter(nn.Module):
             nn.Conv2d(64, 32, kernel_size=3, padding=1),
             nn.BatchNorm2d(32),
             nn.LeakyReLU(0.1, inplace=True),
-            nn.Conv2d(32, 1, kernel_size=1),
-            nn.Softplus()
+            final_conv,
+            nn.ReLU(inplace=True)
         )
 
     def forward(self, x):
