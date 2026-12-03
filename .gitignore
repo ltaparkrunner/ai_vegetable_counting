@@ -243,3 +243,4 @@ potato_counter.onnx.data
 potato_piles/
 venv_p310/
 potato_counter.onnx
+model_sim.onnx

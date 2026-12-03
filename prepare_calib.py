@@ -3,7 +3,7 @@ import glob
 import cv2
 
 SRC_DIR = "potato_piles"
-OUT_DIR = os.path.expanduser("~/wrk/myproj/orangepi4a/docker_images_v1.8.x/docker_data/calib_imgs")
+OUT_DIR = os.path.expanduser("../../orangepi4a/docker_images_v1.8.x/docker_data/calib_imgs")
 TARGET_SIZE = 512
 
 os.makedirs(OUT_DIR, exist_ok=True)

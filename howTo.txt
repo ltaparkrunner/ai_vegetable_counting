@@ -1,0 +1,83 @@
+scp -r potato_counter.onnx model_artifacts potatoes_2_resized.jpg root@10.42.0.232:~/potato_app/
+scp -r inter_j722s.py root@10.42.0.232:~/potato_app/
+scp -r inter_j722s.py root@10.42.0.232:~/potato_app/
+
+
+
+
+for OrangePi :
+cd /workspace
+PEGASUS="python3 /usr/local/acuity_command_line_tools/pegasus.py"
+
+# 1. Генерируем шаблон potato_inputmeta.yml
+$PEGASUS generate inputmeta \
+  --model potato.json \
+  --input-meta-output potato_inputmeta.yml
+
+
+cat << 'EOF' > potato_inputmeta.yml
+input_meta:
+  databases:
+  - path: /workspace/dataset.txt
+    type: TEXT
+    ports:
+    - lid: input_31
+      category: image
+      dtype: float32
+      sparse: false
+      tensor_name:
+      layout: nchw
+      shape:
+      - 1
+      - 3
+      - 512
+      - 512
+      fitting: scale
+      preprocess:
+        reverse_channel: false
+        mean:
+        - 123.675
+        - 116.28
+        - 103.53
+        scale:
+        - 0.01712475
+        - 0.017507
+        - 0.01742919
+        preproc_node_params:
+          add_preproc_node: true
+          preproc_type: IMAGE_RGB
+          preproc_image_size:
+          - 512
+          - 512
+          preproc_crop:
+            enable_preproc_crop: false
+            crop_rect:
+            - 0
+            - 0
+            - 512
+            - 512
+          preproc_perm:
+          - 0
+          - 1
+          - 2
+          - 3
+      redirect_to_output: false
+EOF
+
+cd /workspace
+PEGASUS="python3 /usr/local/acuity_command_line_tools/pegasus.py"
+VIV_SDK="/root/Vivante_IDE/VivanteIDE5.8.2/cmdtools/vsimulator"
+
+$PEGASUS export ovxlib \
+  --model potato.json \
+  --model-data potato.data \
+  --model-quantize potato.quantize \
+  --with-input-meta potato_inputmeta.yml \
+  --dtype quantized \
+  --optimize VIP9000NANODI_PLUS \
+  --viv-sdk "$VIV_SDK" \
+  --pack-nbg-unify \
+  --output-path nbg_out/
+
+ls -la nbg_out/
+
